@@ -1,0 +1,117 @@
+# プロジェクトの作成
+まずは、作業をするための新規プロジェクトを作成してください。
+
+- UNITY-CHAN! 公式サイトにいって、以下をダウンロードする
+  - http://unity-chan.com/
+  - [DATA DOWNLOAD]を押す
+  - 規約を確認したら[ユニティちゃんライセンスに同意しました。]にチェックを入れて、[データをダウンロードする]をクリック
+  - [ユニティちゃん 3Dモデルデータ]をクリック
+  - [Download ver1.2]をクリック
+  - [ファイルを保存する]などを選んで、ダウンロードする
+  - ダウンロードした[UnityChan_1_2.unitypackage]をドラッグして、Unityの[Project]ビューにドロップ
+  - [Import]する
+  - UNITY-CHANの公式サイトに戻って、[ユニティちゃんスクリプト（Unity 5 修正パッチ）]を選択して、[Download ver1.2.1]をクリック
+  - [ファイルを保存する]などを選んで、ダウンロードする
+  - ダウンロードした[UnityChanScript_ver1.2.1_Unity5only.unitypackage]をドラッグして、Unityの[Project]ビューにドロップ
+  - [Import]する
+
+以上で、プロジェクトの準備が完了です。
+
+
+# 動作を確認する
+- [Project]ビューから、[UnityChan]>[Scenes]フォルダーを開く
+- [Locomotion]をダブルクリック
+- シーンは保存しなくてよい
+
+開始して、矢印キーで移動、スペースキーでジャンプさせてみましょう。操作をしながら、改良したい点をまとめます。
+
+
+# 改良したい項目
+- ジャンプを右の[Ctrl]キーにも割り当てる
+- ジャンプした時のカメラ移動を調整
+- インターフェースを消す
+- ジャンプはボタンを押す長さで高さを調節する
+- Jump Powerを5などにしてジャンプさせると、着地前にアニメが終わって、空中で走り出してしまうのを直す
+- 着地アニメでは移動を減速させる(可能なら砂埃を出す)
+
+
+# ジャンプを右の[Ctrl]キーに割り当てる
+これは簡単です。
+
+- Unityの[Edit]>[Project Settings]>[Input]を選択
+- [Inspector]ビューから[Axes]>[Jump]を開く
+- [Alt Positive Button]の欄に「right ctrl」と入力
+
+以上で、もうひとつのジャンプキーとして、右の[Ctrl]キーが設定されました。これで左手で矢印キーを操作する場合、小指でジャンプが押せるでしょう。
+
+
+# Unityちゃんプレハブを複製する
+ここから、いろいろと手を加えていきます。元のUnityちゃんに戻せるように、現在のUnityちゃんを複製して、新しいプレハブを作って、そちらを改造していきましょう。
+
+- [Hierarchy]ビューから[unitychan_dynamic_locomotion]を右クリックして、[Duplication]を選択
+- 新しくできた[unitychan_dynamic_locomotion]の名前を、[unitychan_kai]にする
+- [Hierarchy]ビューの[unitychan_kai]をドラッグして、[Project]ビューの[UnityChan]>[Prefabs]フォルダー内にドロップする
+- [Hierarchy]ビューから[unitychan_dynamic_locomotion]を削除
+
+
+# ジャンプしたときのカメラ位置の調整
+ジャンプしたときのカメラ位置が現在はユニティちゃんに寄りますが、どちらかというと引いてくれた方が自然です。ジャンプ時のカメラの位置は以下で確認できます。
+
+- [Hierarchy]ビューから[unitychan_dynamic_locomotion]の左の三角をクリックして開く
+- [JumpPos]が、ジャンプしたときのカメラの位置
+
+これを調整します。まずはカメラの位置のあたりをつけます。
+
+- Unityを実行する
+- [CamPos]の座標を移動させて、ジャンプ時のカメラ位置としてよさそうな座標と回転を設定
+- 位置が決まったら、[Inspector]ビューから[Transform]の歯車アイコンをクリックして[Copy Component]を選択
+- 実行を停止
+- [Hierarchy]ビューから[JumpPos]を選択
+- [Inspector]ビューの[Transform]の歯車アイコンをクリックして、[Past Component Values]を選択
+
+以上で、ジャンプ時のカメラの位置が修正できます。実行して確認して、必要であれば微調整をして仕上げてください。
+停止時のカメラ位置は[CamPos]です。こちらも少し離した方がよいかも知れませんので、好みに合わせて調整しましょう。
+
+
+# インターフェースを消す
+基本操作以外の機能は、いったんはずします。スクリプトを変更しますが、元のスクリプトは残しておきたいので、新しいスクリプトを作成して、そこに今のスクリプトを移植します。
+
+- [Project]ビューの[UnityChan]>[Scripts]フォルダーを開く
+- [Scripts]フォルダーを右クリックして、[Create]>[C# Script]を選択
+- スクリプト名を「UnityChanControlScriptKai」にする
+- 作成した[UnityChanControlScriptKai]をドラッグして、[Hierarchy]ビューの[unitychan_kai]にドロップ
+- [UnityChanControlScriptKai]をダブルクリックして、エディターで開く
+- [UnityChanControlScriptWithRgidBody]もエディターで開く
+- [UnityChanControlScriptWithRgidBody]をすべてコピーして、[UnityChanControlScriptKai]の内容を削除してから貼り付ける
+- [UnityChanControlScriptKai]ファイルのクラス名を[UnityChanControlScriptKai]にする
+- [Unity]に切り替える
+- [Hierarchy]ビューから[unitychan_kai]を選択
+- [Inspector]ビューの[Unity Chan Control Script With Rigid Body(Script)]と[Unity Chan Control Script Kai(Script)]のパラメータを比較して、違う部分を[～Kai]の方に反映させる
+- [Inspector]ビューの[Unity Chan Control Script With Rigid Body(Script)]の歯車アイコンをクリックして、[Remove Component]を選択してコンポーネントを削除
+
+以上で、スクリプトを分けました。Unityを実行して、今まで通りに動作すればOKです。
+
+
+## GUIなどの削除
+メニュー画面を削除します。
+
+- [UnityChanControlScriptKai]をエディターで開く
+- OnGUI()関数を削除する
+  - これで、解説などが表示されなくなります。
+- [UnityChanControlScriptKai]と同様の手順で、[FaceUpdate]スクリプトから、[FaceUpdateKai]スクリプトを複製して、パラメータを移す
+  - Unityに戻ってから、[Inspector]でパラメータを移すのを忘れずに
+- [FaceUpdateKai]の[OnGUI]関数を削除する
+- [UnityChanControlScriptKai]と同様の手順で、[RandomWind]スクリプトから、[RandomWindKai]スクリプトを複製して、パラメータを移す
+  - Unityに戻ってから、[Inspector]でパラメータを移すのを忘れずに
+- [RandomWindKai]の[OnGUI]関数を削除する
+
+
+
+
+
+- ジャンプはボタンを押す長さで高さを調節する
+- Jump Powerを5などにしてジャンプさせると、着地前にアニメが終わって、空中で走り出してしまうのを直す
+- 着地アニメでは移動を減速させる(可能なら砂埃を出す)
+
+
+
