@@ -84,3 +84,50 @@
 # AudioSourceは1つで複数の効果音を鳴らせる！
 
 
+---
+
+# 完成例コード
+## SEControl.cs
+```
+using UnityEngine;
+using System.Collections;
+
+public class SEControl : MonoBehaviour {
+	public AudioClip[] seLists;
+	AudioSource source;
+
+	// 効果音のリスト。この並びでseListsに設定
+	public enum SELIST {
+		SE_SHOT,	// 0
+		SE_DAMAGE,	// 1
+	};
+
+	void Start() {
+		source = GetComponent<AudioSource> ();
+	}
+
+	/** 効果音を鳴らす*/
+	public void SEPlay(SELIST se) {
+		source.PlayOneShot (seLists [(int)se]);
+	}
+}
+```
+
+## Player.cs
+```
+using UnityEngine;
+using System.Collections;
+
+public class Player : MonoBehaviour {
+
+	// Update is called once per frame
+	void Update () {
+		if (Input.GetKeyDown (KeyCode.A)) {
+			SendMessage ("SEPlay", SEControl.SELIST.SE_SHOT);
+		}
+		if (Input.GetKeyDown (KeyCode.B)) {
+			SendMessage ("SEPlay", SEControl.SELIST.SE_DAMAGE);
+		}
+	}
+}
+```
