@@ -15,9 +15,9 @@
 - スクリプトの名前を[SEControl]
 - SEControlをダブルクリックして、MonoDevelopで開く
 - 以下の配列をクラス内に定義
->|cs|
+```
 	public AudioClip[] seLists;
-||<
+```
 - Unityに戻って、鳴らしたい効果音をseListsに設定
 - Unityを開始すると、突然、効果音が鳴れば、ここまでOK
 
@@ -29,25 +29,25 @@
 ## 効果音の並びを定義
 - [SEControl]スクリプトを開く
 - 以下で、効果音の種類を決める
->|cs|
+```
 	// 効果音のリスト。この並びでseListsに設定
 	public enum SELIST {
 		SE_SHOT,	// 0
 		SE_DAMAGE,	// 1
 	};
-||<
+```
 - Update()は削除してよい
 - 音を鳴らすためのコンポーネントがAudioSourceなので、これを取り出しておく
 - 以下を定義しておく
->|cs|
+```
 	AudioSource source;
-||<
+```
 - Start()時に、AudioSourceコンポーネントのインスタンスを取り出しておく
->|cs|
+```
 	void Start() {
 		source = GetComponent<AudioSource> ();
 	}
-||<
+```
 
 
 
