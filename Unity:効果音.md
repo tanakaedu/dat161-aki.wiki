@@ -4,11 +4,12 @@
 - [効果音]で検索して、[無料のみ」をクリック
 - ログインして、ダウンロード>インポート
 
-# 音を鳴らすキャラクターの準備
+# 音を管理するゲームオブジェクトを作成
 - [Hierarchy]ビューの[Create]から[3D Object]>[Sphere]を選択
 - [Sphere]の名前を[Player]
 - [Player]を選択
-- 効果音をどれか１つドラッグして、[Player]の[Inspector]にドロップ(AudioSourceが１つ必要)
+- [Add Component]>[Audio]>[AudioSource]を選択
+- [Player]の[Inspector]から、[AudioSource]欄の[Play on Awake]のチェックをはずす
 
 # 効果音を制御するスクリプトを作成
 - [Player]の[Inspector]から[Add Component]>[New Script]で新しいスクリプト作成
@@ -18,12 +19,9 @@
 ```
 	public AudioClip[] seLists;
 ```
-- Unityに戻って、鳴らしたい効果音をseListsに設定
-- Unityを開始すると、突然、効果音が鳴れば、ここまでOK
-
-# 最初に音が鳴るのをやめる
-- [Player]を選択
-- [Inspector]の[AudioSource]欄の[Play on Awake]のチェックをはずす
+- Unityに戻る
+- 鳴らしたい効果音の種類だけ、seListsの数を設定
+- 鳴らしたい効果音をseListsのElementsに設定
 
 # 好きな音を鳴らす
 ## 効果音の並びを定義
@@ -37,12 +35,11 @@
 	};
 ```
 - Update()は削除してよい
-- 音を鳴らすためのコンポーネントがAudioSourceなので、これを取り出しておく
-- 以下を定義しておく
+- 効果音を鳴らすためのコンポーネント AudioSource を定義
 ```
 	AudioSource source;
 ```
-- Start()時に、AudioSourceコンポーネントのインスタンスを取り出しておく
+- Start()時に、AudioSourceのインスタンスを取得する
 ```
 	void Start() {
 		source = GetComponent<AudioSource> ();
@@ -50,6 +47,34 @@
 ```
 
 
+# 効果音を鳴らす関数を定義する
+```
+	/** 効果音を鳴らす*/
+	public void SEPlay(SELIST se) {
+		source.PlayOneShot (seLists [(int)se]);
+	}
+```
 
+
+# Playerに新しいスクリプトを作成して、鳴らす
+- [Player]を選択
+- [Inspector]ビューの[Add Component]>[New Script]
+- スクリプト名を[Player]などにして、ダブルクリックしてMonoDevelopで開く
+- 以下のコードを Update に作成
+```
+	// Update is called once per frame
+	void Update () {
+		if (Input.GetKeyDown (KeyCode.A)) {
+			SendMessage ("SEPlay", SEControl.SELIST.SE_SHOT);
+		}
+		if (Input.GetKeyDown (KeyCode.B)) {
+			SendMessage ("SEPlay", SEControl.SELIST.SE_DAMAGE);
+		}
+	}
+```
+- 以上で、Aを押せば1つ目の効果音が鳴り、Bを押せば2つ目の効果音が鳴る
+
+
+# AudioSourceは1つで複数の効果音を鳴らせる！
 
 
