@@ -137,9 +137,6 @@
 - 着地アニメでは移動を減速させて、足元に砂埃を出す
 
 
-# RigidbodyをCharacterControllerに変更する
-
-
 # ジャンプ処理を分割する
 ## アニメのフレーム数を確認
 Unityちゃんアセットには、4種類のジャンプモーションが用意されています。次の方法で確認できますのでモーションを見てみましょう。
@@ -198,7 +195,7 @@ Unityちゃんアセットには、4種類のジャンプモーションが用�
 
 これをやりたい内容に合うように、パラメーター、アニメーション、トランジションを設定していきます。
 
-## パラメーターの追加
+## パラメーターの修正
 追加したいパラメーターは以下のものがあります。
 
 - float Y速度(上昇から下降に切り替える際に利用)
@@ -210,6 +207,11 @@ Unityちゃんアセットには、4種類のジャンプモーションが用�
 - [+]をクリックして、[Float]を選択して、「VelocityY」という名前にする
 - [+]をクリックして、[Bool]を選択して、「IsGrounded]という名前にする
 
+Jumpはトリガーに変更します。
+
+- [Jump]を右クリックして[Delete]を選択
+- [+]をクリックして、[Trigger]を選択して、「Jump」にする
+
 ## 状態の追加
 先に作成したジャンプアニメを状態として Animator に追加します。
 
@@ -220,7 +222,7 @@ Unityちゃんアセットには、4種類のジャンプモーションが用�
 ![](https://github.com/tanakaedu/dat161-aki/blob/master/unitychanmove/img00.png)
 
 ## トランジションを作成する
-アニメーションを切り替えるためのトランジション(Transition)を作成します。
+アニメーションを切り替えるためのトランジション(Transition)を作成します。まずは、ジャンプ開始のトランジションを作成します。
 
 - [Locomotion]を右クリックして、[Make Transition]を選択
 - [JUMP UP]をクリックすると、線で結ばれて、トランジションが作成される
@@ -230,7 +232,13 @@ Unityちゃんアセットには、4種類のジャンプモーションが用�
   - [Conditions]欄の[+]を押す
   - 選択肢をクリックして[Jump]を選択
 
-以上で、Jumpパラメーターが設定されたら、[JUMP UP]にアニメが移行するようになります。JUMPへのトランジションが不要になったので、以下で削除してください。
+以上で、Jumpパラメーターが設定されたら、[JUMP UP]にアニメが移行するようになります。同様の手順で、以下のトランジションも作成してください。
+
+- [Idle]から[JUMP UP]
+- [WalkBack]から[JUMP UP]
+
+JUMPへのトランジションが不要になったので、以下で削除してください。
+
 - [Locomotion]から[JUMP]に伸びているトランジションをクリックして選択
 - [Delete]キーを押す
 - 確認画面が出るので、[Delete]を選択
@@ -293,11 +301,6 @@ Unityちゃんのアニメーターを新しいものに差し替えます。
 
 以上で切り替わりました。実行して、ジャンプしてみてください。動きが変わります。ただ、まだまともに動作しません。高くジャンプしませんし、着地してもジャンプモーションのままです。まだ、スクリプトが対応していないからです。これを対応させていきます。
 
-# UnityChanの移動スクリプトを変更する
-ここから大手術が始まります。Unityちゃんの動作をRigidbodyから、CharacterControllerに変更して、ジャンプ制御をまるまる入れ替えます。
-
-
-
 
 # ジャンプの上昇を開始する
 適切なモーションになったらY速度を設定します。そのためのイベント[JumpStart]を作成します。
@@ -313,4 +316,155 @@ Unityちゃんのアニメーターを新しいものに差し替えます。
 
 以上で、11フレーム目になったら[JumpStart]というイベントが発生するので、Unityちゃんのスクリプトに同名の関数を作成して、そこでYの速度設定を行います。
 https://docs.unity3d.com/ja/current/Manual/animeditor-AnimationEvents.html
+
+
+# UnityChanの移動スクリプトを変更する
+ここから大手術が始まります。Unityちゃんの動作をRigidbodyから、CharacterControllerに変更して、ジャンプ制御をまるまる入れ替えます。
+
+## RigidbodyをCharacterControllerに変更
+Rigidbodyでの動作をCharacterControllerに変更します。
+
+- [Project]ビューから[UnityChan]>[Scripts]フォルダーを開く
+- [UnityChanControlScriptKai]をダブルクリックしてエディターで開く
+- 以下の通り修正
+```
+//
+// Mecanimのアニメーションデータが、原点で移動しない場合の Rigidbody付きコントローラ
+// サンプル
+// 2014/03/13 N.Kobyasahi
+// 2015/03/11 Revised for Unity5 (only)
+// 2016/10/14 Y.Tanaka 動きのカスタマイズ
+//
+using UnityEngine;
+using System.Collections;
+
+namespace UnityChan
+{
+	// 必要なコンポーネントの列記
+	[RequireComponent(typeof(Animator))]
+	[RequireComponent(typeof(CharacterController))]
+
+	public class UnityChanControlScriptKai : MonoBehaviour
+	{
+
+		public float animSpeed = 1.5f;				// アニメーション再生速度設定
+		public float lookSmoother = 3.0f;			// a smoothing setting for camera motion
+
+		// 以下キャラクターコントローラ用パラメタ
+		// 前進速度
+		public float forwardSpeed = 7.0f;
+		// 後退速度
+		public float backwardSpeed = 2.0f;
+		// 旋回速度
+		public float rotateSpeed = 2.0f;
+		// ジャンプ威力
+		public float jumpPower = 6.0f; 
+		// キャラクターコントローラ
+		private CharacterController controller;
+		// Y速度
+		public float velocityY;
+		// キャラクターコントローラ（カプセルコライダ）の移動量
+		private Vector3 velocity;
+		private Animator anim;							// キャラにアタッチされるアニメーターへの参照
+		private AnimatorStateInfo currentBaseState;			// base layerで使われる、アニメーターの現在の状態の参照
+
+		private GameObject cameraObject;	// メインカメラへの参照
+
+		// アニメーター各ステートへの参照
+		static int idleState = Animator.StringToHash ("Base Layer.Idle");
+		static int locoState = Animator.StringToHash ("Base Layer.Locomotion");
+		static int jumpUpState = Animator.StringToHash ("Base Layer.JumpUp");
+		static int jumpUpLoopState = Animator.StringToHash ("Base Layer.JumpUpLoop");
+		static int jumpFallState = Animator.StringToHash ("Base Layer.JumpFall");
+		static int jumpFallLoopState = Animator.StringToHash ("Base Layer.JumpFallLoop");
+		static int jumpOnGroundState = Animator.StringToHash ("Base Layer.JumpOnGround");
+		static int restState = Animator.StringToHash ("Base Layer.Rest");
+
+		// 初期化
+		void Start ()
+		{
+			// Animatorコンポーネントを取得する
+			anim = GetComponent<Animator> ();
+			// CharacterControllerを取得
+			controller = GetComponent<CharacterController>();
+			//メインカメラを取得する
+			cameraObject = Camera.main.gameObject;
+		}
+
+
+		// 以下、メイン処理.リジッドボディと絡めるので、FixedUpdate内で処理を行う.
+		void FixedUpdate ()
+		{
+			float h = Input.GetAxis ("Horizontal");				// 入力デバイスの水平軸をhで定義
+			float v = Input.GetAxis ("Vertical");				// 入力デバイスの垂直軸をvで定義
+			anim.SetFloat ("Speed", v);							// Animator側で設定している"Speed"パラメタにvを渡す
+			anim.SetFloat ("Direction", h); 						// Animator側で設定している"Direction"パラメタにhを渡す
+			anim.speed = animSpeed;								// Animatorのモーション再生速度に animSpeedを設定する
+			currentBaseState = anim.GetCurrentAnimatorStateInfo (0);	// 参照用のステート変数にBase Layer (0)の現在のステートを設定する
+
+
+
+			// 以下、キャラクターの移動処理
+			velocity = new Vector3 (0, 0, v);		// 上下のキー入力からZ軸方向の移動量を取得
+			// キャラクターのローカル空間での方向に変換
+			velocity = transform.TransformDirection (velocity);
+			//以下のvの閾値は、Mecanim側のトランジションと一緒に調整する
+			if (v > 0.1) {
+				velocity *= forwardSpeed;		// 移動速度を掛ける
+			} else if (v < -0.1) {
+				velocity *= backwardSpeed;	// 移動速度を掛ける
+			}
+
+			// 着地中処理
+			anim.SetBool("IsGrounded", controller.isGrounded);	// 着地フラグを設定
+			if (controller.isGrounded) {
+				// Y速度をリセット
+				velocityY = Mathf.Max(0f, velocityY);
+				// ジャンプチェック
+				if (Input.GetButtonDown ("Jump")) {
+					//jumpUpアニメ以外のときに、アニメ可能
+					if (currentBaseState.fullPathHash != jumpUpState) {
+						anim.SetTrigger("Jump");
+					}
+				}
+			}
+
+			// Y速度をアニメに渡す(重力加速前の値)
+			anim.SetFloat("VelocityY", velocityY);
+
+			// 重力加速
+			velocityY += Physics.gravity.y*Time.fixedDeltaTime;
+
+			// 移動
+			velocity.y = velocityY;
+			controller.Move(velocity*Time.fixedDeltaTime);
+
+			// 左右のキー入力でキャラクタをY軸で旋回させる
+			transform.Rotate (0, h * rotateSpeed, 0);	
+
+			// JUMP中の処理
+			// 現在のベースレイヤーがjumpStateの時
+			if (	
+					(currentBaseState.fullPathHash == jumpUpState)
+				||	(currentBaseState.fullPathHash == jumpUpLoopState)
+				||	(currentBaseState.fullPathHash == jumpFallState)
+				||	(currentBaseState.fullPathHash == jumpFallLoopState))
+			{
+				cameraObject.SendMessage ("setCameraPositionJumpView");	// ジャンプ中のカメラに変更
+			}
+		}
+
+		/** アニメーションから呼ばれるジャンプイベント*/
+		public void JumpStart() {
+			velocityY = jumpPower;
+		}
+	}
+}
+```
+- 以上できたら、Unityに切り替える
+- [Inspector]ビューの[Unity Chan Control Script Kai]欄の右にある歯車を押して[Reset]を選択して、初期値に戻す
+
+
+
+
 
