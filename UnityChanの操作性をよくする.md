@@ -30,9 +30,9 @@
 - ジャンプを右の[Ctrl]キーにも割り当てる
 - ジャンプした時のカメラ移動を調整
 - インターフェースを消す
-- ジャンプはボタンを押す長さで高さを調節する
 - Jump Powerを5などにしてジャンプさせると、着地前にアニメが終わって、空中で走り出してしまうのを直す
 - 着地アニメでは移動を減速させる(可能なら砂埃を出す)
+- ジャンプはボタンを押す長さで高さを調節する
 
 
 # ジャンプを右の[Ctrl]キーに割り当てる
@@ -373,11 +373,11 @@ namespace UnityChan
 		// アニメーター各ステートへの参照
 		static int idleState = Animator.StringToHash ("Base Layer.Idle");
 		static int locoState = Animator.StringToHash ("Base Layer.Locomotion");
-		static int jumpUpState = Animator.StringToHash ("Base Layer.JumpUp");
-		static int jumpUpLoopState = Animator.StringToHash ("Base Layer.JumpUpLoop");
-		static int jumpFallState = Animator.StringToHash ("Base Layer.JumpFall");
-		static int jumpFallLoopState = Animator.StringToHash ("Base Layer.JumpFallLoop");
-		static int jumpOnGroundState = Animator.StringToHash ("Base Layer.JumpOnGround");
+		static int jumpUpState = Animator.StringToHash ("Base Layer.JUMP UP");
+		static int jumpUpLoopState = Animator.StringToHash ("Base Layer.JUMP UP LOOP");
+		static int jumpFallState = Animator.StringToHash ("Base Layer.JUMP FALL");
+		static int jumpFallLoopState = Animator.StringToHash ("Base Layer.JUMP FALL LOOP");
+		static int jumpOnGroundState = Animator.StringToHash ("Base Layer.JUMP ON GROUND");
 		static int restState = Animator.StringToHash ("Base Layer.Rest");
 
 		// 初期化
@@ -464,6 +464,41 @@ namespace UnityChan
 - 以上できたら、Unityに切り替える
 - [Inspector]ビューの[Unity Chan Control Script Kai]欄の右にある歯車を押して[Reset]を選択して、初期値に戻す
 
+
+# 着地アニメでは移動を減速させる(可能なら砂埃を出す)
+細かい調整に入ります。着地した時はアニメ的にはしゃがみますが、そのままの速度なので少々不自然です。そこで、アニメがjumpOnGroundの時には、移動速度を決まった速度で減速させましょう。あわせて、パーティクルを足元に出現させるようにします。
+
+- UnityChanControlScriptKaiスクリプトをエディターで開く
+- 以下の変数を定義
+```
+		// 1秒での減速割合
+		public float ONGROUND_BREAK = 0f;
+		// 煙プレハブ
+		public GameObject prefKemuri;
+```
+- FixedUpdate()内の移動処理を以下のように修正
+```
+			// 着地以外は普通に動かす
+			if (currentBaseState.fullPathHash != jumpOnGroundState) {
+				// 以下、キャラクターの移動処理
+				velocity = new Vector3 (0, 0, v);		// 上下のキー入力からZ軸方向の移動量を取得
+				// キャラクターのローカル空間での方向に変換
+				velocity = transform.TransformDirection (velocity);
+				//以下のvの閾値は、Mecanim側のトランジションと一緒に調整する
+				if (v > 0.1) {
+					velocity *= forwardSpeed;		// 移動速度を掛ける
+				} else if (v < -0.1) {
+					velocity *= backwardSpeed;	// 移動速度を掛ける
+				}
+			} else {
+				// 1秒後の速度を算出
+				Vector3 velone = velocity * ONGROUND_BREAK;
+				velocity += (velone - velocity) * Time.fixedDeltaTime;
+			}
+```
+
+
+# ジャンプはボタンを押す長さで高さを調節する
 
 
 
