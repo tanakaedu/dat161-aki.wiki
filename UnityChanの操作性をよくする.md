@@ -497,6 +497,40 @@ namespace UnityChan
 			}
 ```
 
+## 土煙を出現させる
+付属のパーティクルシステムのSmokeを改造して、土煙にします。
+
+- [Assets]>[Import Package]>[ParticleSystems]を選択
+- 一度[None]を押してから、以下をチェック
+  - Standard Assets
+    - ParticleSystems
+      - Materials
+        - ParticleSmokeBlack.mat
+      - Prefabs
+        - Smoke.prefab
+      - Scripts
+        - ParticleSystemMultiplier.cs
+      - Textures
+        - ParticleCloudBlack.png
+    - Utility
+      - ParticleSystemDestroyer.cs
+- [Import]する
+
+以上で読み込み完了です。
+
+## 煙を調整する
+- [Projects]フォルダーから[Standard Assets]>[ParticleSystems]>[Prefabs]フォルダーを開く
+- [Smoke]プレハブをドラッグして、シーンにドロップする
+- [Scene]ビューでアニメを見ながら、[Inspector]ビューで動作を調整する
+  - [Duration]を[1.00]
+  - [Looping]のチェックをはずす
+  - [Start Lifetime]を、[1]と[2]
+  - [Start Size]を、[0.2]と[0.5]
+  - [Emission]を開いて、[Rate]を[60]
+  - [Velocity over Lifetime]は不要なので、チェックをはずす
+  - [Particle System Destroyer]の[Min Duration]を[3]、[Max Duration]を[4]
+
+
 
 # ジャンプはボタンを押す長さで高さを調節する
 
