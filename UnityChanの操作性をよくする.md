@@ -164,11 +164,11 @@ Unityちゃんアセットには、4種類のジャンプモーションが用�
 
 以上がアニメの切り分け作業です。上記を繰り返して、以下を設定します。
 - Clipを追加して、名前を[JUMP UP LOOP]に変更。ジャンプの上昇アニメ後に、上昇を継続する際のループアニメにする
-  - Start=20, End=20にする
+  - Start=20, End=21にする
 - Clipを追加して、名前を[JUMP FALL]に変更。ジャンプの下降アニメ
   - Start=21, End=33にする
 - Clipを追加して、名前を[JUMP FALL LOOP]に変更。ジャンプの下降アニメ後に、下降を継続する際のループアニメにする
-  - Start=33, End=33にする
+  - Start=33, End=34にする
 - Clipを追加して、名前を[JUMP ON GROUND]に変更。着地アニメ
   - Start=34, End=56にする
 
@@ -180,8 +180,7 @@ Unityちゃんアセットには、4種類のジャンプモーションが用�
 - JUMP UP LOOP
 - JUMP00B
 
-
-## Animatorを修正する
+# Animatorを修正する
 アニメーションができたので、ジャンプに関するアニメーションの管理を目的に合わせて修正します。既存の[UnityChanLocomotions]を複製した[UnityChanLocomotionsKai]を用意して、そちらに変更を適用していきましょう。
 
 - [Project]ビューから[UnityChan]>[Animators]フォルダーを開く
@@ -191,7 +190,7 @@ Unityちゃんアセットには、4種類のジャンプモーションが用�
 - [UnityChanLocomotionsKai]が増えるので、ダブルクリックする
 - [Animator]ウィンドウが表示されていなかったら、[Window]>[Animator]を選択して表示する
 
-### 現状の確認
+## 現状の確認
  現在のジャンプとの切り替えは以下のようになっています。
 
 - [Conditions]の[Jump]がtrueの時、ジャンプに切り替わる
@@ -199,7 +198,7 @@ Unityちゃんアセットには、4種類のジャンプモーションが用�
 
 これをやりたい内容に合うように、パラメーター、アニメーション、トランジションを設定していきます。
 
-### パラメーターの追加
+## パラメーターの追加
 追加したいパラメーターは以下のものがあります。
 
 - float Y速度(上昇から下降に切り替える際に利用)
@@ -211,14 +210,107 @@ Unityちゃんアセットには、4種類のジャンプモーションが用�
 - [+]をクリックして、[Float]を選択して、「VelocityY」という名前にする
 - [+]をクリックして、[Bool]を選択して、「IsGrounded]という名前にする
 
-### 状態の追加
+## 状態の追加
 先に作成したジャンプアニメを状態として Animator に追加します。
 
 - [Project]ビューから[UnityChan]>[Animations]フォルダーを開く
 - [unitychan_JUMP00B]の左の三角をクリックして開く
-- [JUMP FALL][JUMP FALL LOOP][JUMP ON GROUND][JUMP UP][JUMP UP LOOP]を選択して、ドラッグして、[Animator]ビューにドロップ
+- [JUMP FALL][JUMP FALL LOOP][JUMP ON GROUND][JUMP UP][JUMP UP LOOP]を選択して、ドラッグして、[Animator]ビューにドロップして、Animatorに追加する
+- 以下のように配置する
+![](https://github.com/tanakaedu/dat161-aki/blob/master/unitychanmove/img00.png)
+
+## トランジションを作成する
+アニメーションを切り替えるためのトランジション(Transition)を作成します。
+
+- [Locomotion]を右クリックして、[Make Transition]を選択
+- [JUMP UP]をクリックすると、線で結ばれて、トランジションが作成される
+- 作成したトランジションをクリックして選択
+- [Inspector]ビューから以下を設定
+  - [Has Exit Time]のチェックをはずす
+  - [Conditions]欄の[+]を押す
+  - 選択肢をクリックして[Jump]を選択
+
+以上で、Jumpパラメーターが設定されたら、[JUMP UP]にアニメが移行するようになります。JUMPへのトランジションが不要になったので、以下で削除してください。
+- [Locomotion]から[JUMP]に伸びているトランジションをクリックして選択
+- [Delete]キーを押す
+- 確認画面が出るので、[Delete]を選択
+
+同様に、[JUMP]から[Locomotion]に伸びているトランジションも削除してください。
+
+[JUMP UP]から[JUMP UP LOOP]への切り替えは、アニメが完了したら自動的に切り替えます。
+
+- [JUMP UP]を右クリックして、[Make Transition]を選択
+- [JUMP UP LOOP]をクリックして、トランジションを設定
+
+以上で、アニメーションが終わったら自動的に[JUMP UP LOOP]に切り替わります。
+
+[JUMP UP]と[JUMP UP LOOP]の両方から、[JUMP FALL]へのトランジションを作成します。切り替えタイミングは、VelocityYが-0.1未満になったらにします。
+
+- [JUMP UP]を右クリックして、[Make Transition]を選択
+- [JUMP FALL]をクリックして、トランジションを設定
+- 作成したトランジションをクリックして選択
+- [Inspector]ビューから以下を設定
+  - [Has Exit Time]のチェックをはずす
+  - [Conditions]欄の[+]を押す
+  - 選択肢をクリックして[VelocityY]を選択
+  - [Greater]をクリックして、[Less]にする
+  - 右の値を[-0.1]にする
+
+上記と同じトランジションを、[JUMP UP LOOP]から[JUMP FALL]にも設定します。
+
+[JUMP FALL]から[JUMP FALL LOOP]へのトランジションを作成します。アニメが終了したら自動的に移行するので、以下でトランジションを作成すればOKです。
+
+- [JUMP FALL]を右クリックして、[Make Transition]を選択
+- [JUMP FALL LOOP]をクリックして、トランジションを設定
+
+[JUMP FALL]と[JUMP FALL LOOP]から、[JUMP ON GROUND]へのトランジションを作成します。切り替えタイミングは、IsGroundedがtrueになったらです。
+
+- [JUMP FALL]を右クリックして、[Make Transition]を選択
+- [JUMP ON GROUND]をクリックして、トランジションを設定
+- 作成したトランジションをクリックして選択
+- [Inspector]ビューから以下を設定
+  - [Has Exit Time]のチェックをはずす
+  - [Conditions]欄の[+]を押す
+  - 選択肢をクリックして[IsGrounded]を選択
+
+以上と同様に、[JUMP FALL LOOP]から[JUMP ON GROUND]へのトランジションを作成してください。
+
+最後に、[JUMP ON GROUND]から[Locomotion]への移行を設定します。これは、アニメが終了したら自動的に切り替わればよいので、以下でOKです。
+
+- [JUMP ON GROUND]を右クリックして、[Make Transition]を選択
+- [Locomotion]をクリックして、トランジションを設定
+
+以下のようなAnimatorになっていれば完了です。
+
+![](https://github.com/tanakaedu/dat161-aki/blob/master/unitychanmove/img01.png)
+
+## アニメーターを切り替える
+Unityちゃんのアニメーターを新しいものに差し替えます。
+
+- [Hierarchy]ビューから[unitychan_kai]を選択
+- [Inspector]ビューの[Animator]欄の[Controller]の右の◎をクリック
+- [UnityChanLocomotionKai]をダブルクリック
+
+以上で切り替わりました。実行して、ジャンプしてみてください。動きが変わります。ただ、まだまともに動作しません。高くジャンプしませんし、着地してもジャンプモーションのままです。まだ、スクリプトが対応していないからです。これを対応させていきます。
+
+# UnityChanの移動スクリプトを変更する
+ここから大手術が始まります。Unityちゃんの動作をRigidbodyから、CharacterControllerに変更して、ジャンプ制御をまるまる入れ替えます。
 
 
 
 
+# ジャンプの上昇を開始する
+適切なモーションになったらY速度を設定します。そのためのイベント[JumpStart]を作成します。
+
+- [Project]ビューの[UnityChan]>[Animations]フォルダーを開く
+- [unitychan_JUMP00B]をクリック
+- [Inspector]ビューの[Clips]欄から[JUMP UP]を選択
+- [Inspector]ビューの一番下のアニメーションが表示されている場所の再生ボタンの右側を操作して、上昇を始めたいフレームまで赤い線を移動(Frame11のあたり)
+- [Inspector」ビューを下にスクロールさせて[Events]欄を表示させて、左の三角をクリックして開く
+- 短冊のようなボタンをクリック
+- Function欄に「JumpStart」と入力して[Enter]キーを押す
+- [Inspector]ビューの下のほうの[Apply]を押す
+
+以上で、11フレーム目になったら[JumpStart]というイベントが発生するので、Unityちゃんのスクリプトに同名の関数を作成して、そこでYの速度設定を行います。
+https://docs.unity3d.com/ja/current/Manual/animeditor-AnimationEvents.html
 
