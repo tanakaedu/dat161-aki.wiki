@@ -181,3 +181,44 @@ Unityちゃんアセットには、4種類のジャンプモーションが用�
 - JUMP00B
 
 
+## Animatorを修正する
+アニメーションができたので、ジャンプに関するアニメーションの管理を目的に合わせて修正します。既存の[UnityChanLocomotions]を複製した[UnityChanLocomotionsKai]を用意して、そちらに変更を適用していきましょう。
+
+- [Project]ビューから[UnityChan]>[Animators]フォルダーを開く
+- [UnityChanLocomotions]を右クリックして、[Show in Explorer]を選択
+- Explorerが開いたら、[UnityChanLocomotions.controller]をコピー＆ペーストして複製して、複製したファイル名を「UnityChanLocomotionsKai.controller」に変更する
+- Unityに切り替える
+- [UnityChanLocomotionsKai]が増えるので、ダブルクリックする
+- [Animator]ウィンドウが表示されていなかったら、[Window]>[Animator]を選択して表示する
+
+### 現状の確認
+ 現在のジャンプとの切り替えは以下のようになっています。
+
+- [Conditions]の[Jump]がtrueの時、ジャンプに切り替わる
+- [Has Exit Time]にチェックが入っているので、ジャンプアニメが終わったら、そのまま[Locomotion]状態に切り替わる
+
+これをやりたい内容に合うように、パラメーター、アニメーション、トランジションを設定していきます。
+
+### パラメーターの追加
+追加したいパラメーターは以下のものがあります。
+
+- float Y速度(上昇から下降に切り替える際に利用)
+- bool IsGrounded(下降からLocomotionに切り替えるのに利用)
+
+以上を追加します。
+
+- [Animator]ウィンドウの左上の[Parameters]をクリック
+- [+]をクリックして、[Float]を選択して、「VelocityY」という名前にする
+- [+]をクリックして、[Bool]を選択して、「IsGrounded]という名前にする
+
+### 状態の追加
+先に作成したジャンプアニメを状態として Animator に追加します。
+
+- [Project]ビューから[UnityChan]>[Animations]フォルダーを開く
+- [unitychan_JUMP00B]の左の三角をクリックして開く
+- [JUMP FALL][JUMP FALL LOOP][JUMP ON GROUND][JUMP UP][JUMP UP LOOP]を選択して、ドラッグして、[Animator]ビューにドロップ
+
+
+
+
+
