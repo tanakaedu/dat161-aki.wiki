@@ -259,6 +259,8 @@ JUMPへのトランジションが不要になったので、以下で削除し�
 - 作成したトランジションをクリックして選択
 - [Inspector]ビューから以下を設定
   - [Has Exit Time]のチェックをはずす
+  - [Settings]の左の三角をクリックして開く
+  - [Transition Duration]を[0.1]にする
   - [Conditions]欄の[+]を押す
   - 選択肢をクリックして[VelocityY]を選択
   - [Greater]をクリックして、[Less]にする
@@ -278,6 +280,8 @@ JUMPへのトランジションが不要になったので、以下で削除し�
 - 作成したトランジションをクリックして選択
 - [Inspector]ビューから以下を設定
   - [Has Exit Time]のチェックをはずす
+  - [Settings]の左の三角をクリックして開く
+  - [Transition Duration]を[0.1]にする
   - [Conditions]欄の[+]を押す
   - 選択肢をクリックして[IsGrounded]を選択
 
@@ -322,7 +326,7 @@ https://docs.unity3d.com/ja/current/Manual/animeditor-AnimationEvents.html
 ここから大手術が始まります。Unityちゃんの動作をRigidbodyから、CharacterControllerに変更して、ジャンプ制御をまるまる入れ替えます。
 
 ## RigidbodyをCharacterControllerに変更
-Rigidbodyでの動作をCharacterControllerに変更します。
+Rigidbodyでの動作をCharacterControllerに変更します。あわせて、FixedUpdateで処理するとキーの取りこぼしがあるので、Updateに変更します。
 
 - [Project]ビューから[UnityChan]>[Scripts]フォルダーを開く
 - [UnityChanControlScriptKai]をダブルクリックしてエディターで開く
@@ -358,7 +362,7 @@ namespace UnityChan
 		// 旋回速度
 		public float rotateSpeed = 2.0f;
 		// ジャンプ威力
-		public float jumpPower = 6.0f; 
+		public float jumpPower = 4.0f; 
 		// キャラクターコントローラ
 		private CharacterController controller;
 		// Y速度
@@ -392,8 +396,8 @@ namespace UnityChan
 		}
 
 
-		// 以下、メイン処理.リジッドボディと絡めるので、FixedUpdate内で処理を行う.
-		void FixedUpdate ()
+		// 以下、メイン処理.
+		void Update ()
 		{
 			float h = Input.GetAxis ("Horizontal");				// 入力デバイスの水平軸をhで定義
 			float v = Input.GetAxis ("Vertical");				// 入力デバイスの垂直軸をvで定義
@@ -433,11 +437,11 @@ namespace UnityChan
 			anim.SetFloat("VelocityY", velocityY);
 
 			// 重力加速
-			velocityY += Physics.gravity.y*Time.fixedDeltaTime;
+			velocityY += Physics.gravity.y*Time.deltaTime;
 
 			// 移動
 			velocity.y = velocityY;
-			controller.Move(velocity*Time.fixedDeltaTime);
+			controller.Move(velocity*Time.deltaTime);
 
 			// 左右のキー入力でキャラクタをY軸で旋回させる
 			transform.Rotate (0, h * rotateSpeed, 0);	
@@ -464,8 +468,17 @@ namespace UnityChan
 - 以上できたら、Unityに切り替える
 - [Inspector]ビューの[Unity Chan Control Script Kai]欄の右にある歯車を押して[Reset]を選択して、初期値に戻す
 
+更新処理をUpdateにしたので、カメラの更新タイミングをLateUpdateに変更します。
 
-# 着地アニメでは移動を減速させる(可能なら砂埃を出す)
+- [Hierarchy]ビューから[Main Camera]を選択
+- [Inspector]ビューの[Third Person Camera]スクリプト欄の歯車をクリックして、[Edit Script]を選択
+- 「void FixedUpdate ()」から始まる行を以下のように変更
+```
+		void LateUpdate ()
+```
+
+
+# 着地アニメでは移動を減速させる
 細かい調整に入ります。着地した時はアニメ的にはしゃがみますが、そのままの速度なので少々不自然です。そこで、アニメがjumpOnGroundの時には、移動速度を決まった速度で減速させましょう。あわせて、パーティクルを足元に出現させるようにします。
 
 - UnityChanControlScriptKaiスクリプトをエディターで開く
@@ -476,7 +489,7 @@ namespace UnityChan
 		// 煙プレハブ
 		public GameObject prefKemuri;
 ```
-- FixedUpdate()内の移動処理を以下のように修正
+- Update()内の移動処理を以下のように修正
 ```
 			// 着地以外は普通に動かす
 			if (currentBaseState.fullPathHash != jumpOnGroundState) {
@@ -493,7 +506,7 @@ namespace UnityChan
 			} else {
 				// 1秒後の速度を算出
 				Vector3 velone = velocity * ONGROUND_BREAK;
-				velocity += (velone - velocity) * Time.fixedDeltaTime;
+				velocity += (velone - velocity) * Time.deltaTime;
 			}
 ```
 
@@ -590,7 +603,31 @@ public class SmokeEmitter : MonoBehaviour {
 
 
 # ジャンプはボタンを押す長さで高さを調節する
+- [Project]ビューから[UnityChan]>[Scripts]フォルダーを開く
+- [UnityChanControlScriptKai]をダブルクリックして、エディターで開く
+- 以下の変数を定義する。31行目付近の、 jumpPower の定義の下あたり
+```
+		// ジャンプの有効秒数
+		public float jumpLongTime = 1f;
+		// ジャンプ開始時間
+		private float jumpStartTime;
+```
+- 125行目付近の「velocityY += Physics.gravity.y*Time.deltaTime;」という行を探して、その行を消して、以下に差し替える
+```
+			// 重力加速(ジャンプ後、一定時間以内にジャンプボタンが押しっぱなしのときは無効
+			if (	!Input.GetButton("Jump")
+				||	(Time.time >= (jumpStartTime+jumpLongTime)))
+			{
+				velocityY += Physics.gravity.y*Time.deltaTime;
+
+				if (!Input.GetButton ("Jump")) {
+					// ジャンプボタンが押されていない場合は、ジャンプ時間をリセット
+					jumpStartTime = -jumpLongTime;
+				}
+			}
+
+```
 
 
-
+以上で完了です。 Jump Power で、ジャンプの初速の変更、 Jump Long Time で、ジャンプボタンが有効な秒数を設定して、ジャンプの操作性が調整できます。
 
