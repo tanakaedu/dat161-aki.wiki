@@ -525,11 +525,66 @@ namespace UnityChan
   - [Duration]を[1.00]
   - [Looping]のチェックをはずす
   - [Start Lifetime]を、[1]と[2]
-  - [Start Size]を、[0.2]と[0.5]
+  - [Start Size]を、[0.2]と[1]
   - [Emission]を開いて、[Rate]を[60]
   - [Velocity over Lifetime]は不要なので、チェックをはずす
   - [Particle System Destroyer]の[Min Duration]を[3]、[Max Duration]を[4]
 
+## パーティクルを発生させる
+左足と、右足をあらわすゲームオブジェクトに、煙を発生させるスクリプトを追加します。
+
+- [Hierarchy]ビューから、[unitychan_kai]>[Character1_Reference]>[Character1_Hips]>[Character1_LeftUpLeg]>[Character1_LeftFoot]の順番に階層を開く
+- [Character1_LeftToeBase]を選択
+- [Inspector]ビューの[Add Component]から、[New Script]を選択して、名前を[SmokeEmitter]にする
+- [SmokeEmitter]スクリプトをドラッグして、[Project]ビューの[UnityChan]>[Scripts]フォルダーにドロップ
+- [SmokeEmitter]スクリプトをダブルクリックして、エディターで開く
+- 以下のコードにする
+```
+using UnityEngine;
+using System.Collections;
+
+public class SmokeEmitter : MonoBehaviour {
+	public GameObject prefSmoke;
+
+	void EmitSmoke() {
+		// 煙を生成
+		GameObject go = Instantiate (prefSmoke, transform.position, Quaternion.identity) as GameObject;
+		// このオブジェクトを親に設定
+		go.transform.parent = transform;
+	}
+}
+```
+- 上書き保存して、Unityに切り替える
+- [Hierarchy]ビューから[Character1_LeftToeBase]を選択
+- [Project]ビューから[Standard Assets]>[ParticleSystems]>[Prefabs]フォルダーを開く
+- [Smoke]プレハブをドラッグして、[Inspector]ビューの[Pref Smoke]欄にドロップ
+
+以上で、左足への土煙の設定が完了です。同様に右足に設定します。
+
+- [Hierarchy]ビューから、[unitychan_kai]>[Character1_Reference]>[Character1_Hips]>[Character1_RightUpLeg]>[Character1_RightFoot]の順番に階層を開く
+- [Project]ビューの[UnityChan]>[Scripts]フォルダーを開く
+- [SmokeEmitter]スクリプトをドラッグして、[Hierarchy]ビューの[Character1_RightToeBase]にドロップ
+- [Hierarchy]ビューから[Character1_RightToeBase]を選択
+- [Project]ビューから[Standard Assets]>[ParticleSystems]>[Prefabs]フォルダーを開く
+- [Smoke]プレハブをドラッグして、[Inspector]ビューの[Pref Smoke]欄にドロップ
+
+以上で土煙の設定は完了です。あとは、Unityちゃんのコントローラーに上記のスクリプトを発動させる機能を追加します。
+
+- [Project]ビューから、[UnityChan]>[Scripts]フォルダーを開く
+- [UnityChanControlScriptKai]をダブルクリックしてエディターで開く
+- Update関数内の6行目付近の「currentBaseState = anim.GetCurrentAnimatorStateInfo (0);」という行の上に、以下の１行を追加
+```
+			AnimatorStateInfo lastAnim = currentBaseState;		// 前回のアニメを記録
+```
+- 「if (controller.isGrounded) {」というif文を探して、直下の行に以下のif文を追加
+```
+				// 着地アニメに切り替わったタイミングのとき、煙を発生させる
+				if ((currentBaseState.fullPathHash == jumpOnGroundState)
+					&&	(lastAnim.fullPathHash != jumpOnGroundState)) {
+					BroadcastMessage ("EmitSmoke");
+				}
+```
+- 以上、できたら保存をして、Unityに切り替えて実行してください。着地すると足元から土煙が発生します。
 
 
 # ジャンプはボタンを押す長さで高さを調節する
