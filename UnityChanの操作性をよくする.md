@@ -522,13 +522,15 @@ namespace UnityChan
 - [Projects]フォルダーから[Standard Assets]>[ParticleSystems]>[Prefabs]フォルダーを開く
 - [Smoke]プレハブをドラッグして、シーンにドロップする
 - [Scene]ビューでアニメを見ながら、[Inspector]ビューで動作を調整する
-  - [Duration]を[1.00]
+  - [Duration]を[0.75]
   - [Looping]のチェックをはずす
   - [Start Lifetime]を、[1]と[2]
   - [Start Size]を、[0.2]と[1]
   - [Emission]を開いて、[Rate]を[60]
+  - [Bursts]の[+]を押して欄を増やして、[Time]は「0.00」、[Min]と[Max]をどちらも[10]にする
   - [Velocity over Lifetime]は不要なので、チェックをはずす
   - [Particle System Destroyer]の[Min Duration]を[3]、[Max Duration]を[4]
+- 仕上がったら、[Inspector」ビューの[Accept]を押して、プレハブに反映させて、[Hierarchy]ビューからSmokeを消す
 
 ## パーティクルを発生させる
 左足と、右足をあらわすゲームオブジェクトに、煙を発生させるスクリプトを追加します。
