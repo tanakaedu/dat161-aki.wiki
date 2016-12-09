@@ -1,5 +1,8 @@
 https://unity3d.com/jp/learn/tutorials/topics/cloud-build/your-first-cloud-build-project?playlist=17866
 
+# 注意
+無料版では1時間に1回しかビルドできない。基本的な開発はUnity Editor上のデバッグ動作で行い、Cloud Buildは変更がまとまったところで行う。
+
 # プロジェクトの作成
 - 事前にUnityのプロジェクトをGitHubにプッシュしておく
 - https://build.cloud.unity3d.com/ を開く
