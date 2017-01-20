@@ -124,3 +124,4 @@ dir
 
 以上で、日本語も含めたフォントが組み込まれるので、JOKER SCRIPTなどでAndroidやiPhoneに出力したときでも、日本語が表示できるようになる。
 
+解凍が終わったら、[mplus-TESTFLIGHT-062.tar]と[mplus-TESTFLIGHT-062.tar.xz]は不要なので削除してよい。
