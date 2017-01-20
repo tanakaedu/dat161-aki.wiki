@@ -103,8 +103,7 @@ cd documents
 dir
 ||<
 - ダウンロードした、フォントファイルを、ドキュメントフォルダーに移動(エクスプローラーから操作する)
-- 以下のコマンドで、 tar.xz ファイルを解凍する(参考：https://sevenzip.osdn.jp/howto/non-install-compress.html)
-
+- 以下のコマンドで、 tar.xz ファイルを解凍する (参考： https://sevenzip.osdn.jp/howto/non-install-compress.html )
 >||
 7za x mplus-TESTFLIGHT-062.tar.xz
 ||<
