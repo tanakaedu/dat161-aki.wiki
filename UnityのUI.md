@@ -37,6 +37,7 @@
 - [Hierarchy]ビューの作成した[Sphere]を選択して、右クリック>[UI]>[Canvas]でCanvasを作成
 - 作成した[Canvas]を右クリックして、[UI]>[Text]を選択して、テキストを表示
 
+## 移動の調整
 この状態で、Sphereを動かすと、まだ、動きがくっついてこない。これを調整する。
 
 - [Hierarchy]ビューの[Sphere]の下の[Canvas]を選択
@@ -44,14 +45,15 @@
   - World Spaceとは、ワールドビュー(3D空間)の座標系を使う設定。(0,0,0)が、3D空間の原点になる
   - デフォルトは、Screen Space(Overlay)。これは、スクリーンスペース、つまり、Gameビューの左下の座標が(0,0)の座標系
 
+## 大きさの調整
 これで、Sphereの移動と、Canvasの移動が一致。あとは、スケールが大きすぎるので、これを調整。
 
 - [Hierarchy]ビューの[Sphere]>[Canvas]>[Text]を選択
-  - [Inspector]ビューの[Paragraph]欄の[Alignment]を、左右、上下とも、中央をクリック
   - [Inspector]ビューの左上の四角をクリックして、[middle][center]が交差する中心の四角をクリックして、[Alt]キーを押しながら、同じ場所をクリック
+  - [Inspector]ビューの[Paragraph]欄の[Alignment]を、左右、上下とも、中央をクリック
 - [Hierarchy]ビューの[Sphere]の下の[Canvas]を選択
-- [Inspector]ビューの[Canvas Scaler]コンポーネントで行う
-  - [Dynamic Pixels Per Unit]は、動的なUnityの1単位の大きさに対する、ピクセル数
+  - [Inspector]ビューの[Canvas Scaler]コンポーネントで行う
+  - [Dynamic Pixels Per Unit]は、動的なUnityの1単位の大きさに対する、ピクセル数。これを調整する
   - [Reference Pixels Per Unit]、Unityの1単位の大きさに対する、ピクセル数
   - 現在は、Unityの1の大きさが100ピクセルが初期値
   - [Main Camera]のサイズをチェックして、5になっていたとすると、画面中心から画面の上か下の端までの距離が5ということ。画面の高さが10単位ということ
@@ -60,9 +62,13 @@
     - 文字をくっつけたいキャラクターを、画面上端まで移動させて、そのときのYの値の2倍が、画面のUnitの高さ。なので、画面の想定高さのピクセル数(今回は720)を、その値で割る
   - 今回、画面サイズは1280x720を想定しているので、720ピクセルが、10単位になるように設定すれば、想定したサイズになる
   - [Dynamic Pixels Per Unit]を「72」にする
-  - 
+- あとは、Textのフォントサイズを調整する
+  - [Hierarchy]ビューの[Sphere]>[Canvas]>[Text]を選択
+  - [Inspector]ビューの[Font Size]で、文字の大きさを調整する。おそらく1
+  - もっと小さくしたり、細かい大きさの調整をしたい場合は、[Scale]欄の方で調整する
+  - キャラクターの中心から、位置をずらす場合は、[Pos X]や[Pos Y]で調整
 
-
+以上で、キャラクターにくっついたテキストを表示できる。同様の方法で、他のUIも設定できるので、Imageなどを利用すれば、画像のインターフェースも設定できる。
 
 
 # 組み込みフォント
