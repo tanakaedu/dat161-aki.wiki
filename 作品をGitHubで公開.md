@@ -38,4 +38,64 @@ http://自分のアカウント.github.io/リポジトリ名 にアクセスし�
 ## 失敗した場合・・・以下に注意
 - ファイル名に、日本語が含まれていないこと
 - パスの中に、日本語が含まれていないこと(ドキュメント内の Unity Projects フォルダー内で作業することを推奨)
+ 
+
+# GitHubにGitHub Pagesのプロジェクトを追加
+作成したリポジトリーを、手元のPC(ローカルPC)にダウンロード(クローン)する。
+
+- GitHubで作品ページを開いて、右のほうにある[Clone or Download]ボタンを押す
+- しばらくまって、GitHub Desktopが開くのを待つ
+- GitHub Desktopが開いたら、クローン先を聞かれるので、特に何もなければそのままOKする(ドキュメント>GitHubフォルダーが選択される)
+
+## 必要なファイルをコピーする
+画像とUnityでビルドしたWebGLのファイルを、上記のフォルダーにコピーする。
+
+- GitHub Desktopの左からリポジトリー名を右クリック>Open in Explorer を選択
+- Explorerが開くので、新しいフォルダーを選択して、名前を images にする
+- 作成した images フォルダーに、作成しておいた、作品のスクリーンショット画像をコピーする
+- Unityでビルドした WebGL のフォルダーも、同フォルダー内にコピー
+
+## ページを作成する
+README.md が、トップページのマークダウンファイルなので、これを編集して、作品ページにする。
+
+- README.md を右クリック>[Open with Atop]を選択して、Atomで開く
+  - 上記のメニューがない場合は、Atomを起動して、以下で開く
+  - [File]>[Open Folder...]
+  - GitHubのページを開いているExplorerを表示して、上のアドレスバーをクリックして、パスをコピー
+  - Atomに戻って、フォルダー欄を右クリックして貼り付けて[Enter]を押す
+  - [フォルダーの選択]を押す
+- Atomの左側のメニューからプロジェクト名をクリックして、開く
+- README.mdをクリックして、開く
+- README.mdを右クリックして、[Markdown Preview]を選択して、プレビューする
+
+以上で、準備完了。あとは、作品ページを作成する。
+
+```markdown
+# 見出し
+- が箇条書き
+1. が番号つき
+img で[Enter]キーでイメージの記法が表示される。[]内に画像名、()内に、画像のパスを設定
+```
+
+# GitHubにデプロイ(Deploy)
+- 作成した README.md を上書き保存
+- GitHub Desktopに切り替える
+- 上の[Changes]をクリック
+- Summaryにコミットメッセージを入力(例 GitHub Pagesファイルの追加)
+- [Commit to master]をクリック
+- 右上の[Sync]を押す
+
+以上で、GitHubにアップロード(デプロイ)が完了する。
+
+http://アカウント名.github.io/リポジトリー名　で、ページが見れる。
+
+たとえば、アカウントが tanakaedu で、リポジトリー名が sakuhinmei-mei のときは
+
+http://tanakaedu.github.io/sakuhinmei-mei/
+
+## 修正
+実際のページは、 Atom のプレビューとはデザインが異なるので、イメージどおりのページになっていないだろう。
+
+修正は、 Atom に戻って、 README.md を再編集して、上書き保存>GitHub DesktopでCommit>Syncする。
+
 
