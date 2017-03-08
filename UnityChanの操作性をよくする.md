@@ -515,30 +515,30 @@ unitychan_kai のコンポーネントを調整します。unitychan_kai を選�
 - UnityChanControlScriptKaiスクリプトをエディターで開く
 - 以下の変数を定義
 ```
-		// 1秒での減速割合
-		public float ONGROUND_BREAK = 0f;
-		// 煙プレハブ
-		public GameObject prefKemuri;
+        // 1秒での減速割合
+        public float ONGROUND_BREAK = 0f;
+        // 煙プレハブ
+        public GameObject prefKemuri;
 ```
-- Update()内の移動処理を以下のように修正
+- Update()内の移動処理で[// 以下、キャラクターの移動処理]というコメントの行を探して、以下のようにifで囲む
 ```
-			// 着地以外は普通に動かす
-			if (currentBaseState.fullPathHash != jumpOnGroundState) {
-				// 以下、キャラクターの移動処理
-				velocity = new Vector3 (0, 0, v);		// 上下のキー入力からZ軸方向の移動量を取得
-				// キャラクターのローカル空間での方向に変換
-				velocity = transform.TransformDirection (velocity);
-				//以下のvの閾値は、Mecanim側のトランジションと一緒に調整する
-				if (v > 0.1) {
-					velocity *= forwardSpeed;		// 移動速度を掛ける
-				} else if (v < -0.1) {
-					velocity *= backwardSpeed;	// 移動速度を掛ける
-				}
-			} else {
-				// 1秒後の速度を算出
-				Vector3 velone = velocity * ONGROUND_BREAK;
-				velocity += (velone - velocity) * Time.deltaTime;
-			}
+            // 着地以外は普通に動かす
+            if (currentBaseState.fullPathHash != jumpOnGroundState) {
+                // 以下、キャラクターの移動処理
+                velocity = new Vector3 (0, 0, v);		// 上下のキー入力からZ軸方向の移動量を取得
+                // キャラクターのローカル空間での方向に変換
+                velocity = transform.TransformDirection (velocity);
+                //以下のvの閾値は、Mecanim側のトランジションと一緒に調整する
+                if (v > 0.1) {
+                    velocity *= forwardSpeed;		// 移動速度を掛ける
+                } else if (v < -0.1) {
+                    velocity *= backwardSpeed;	// 移動速度を掛ける
+                }
+            } else {
+                // 1秒後の速度を算出
+                Vector3 velone = velocity * ONGROUND_BREAK;
+                velocity += (velone - velocity) * Time.deltaTime;
+            }
 ```
 
 ## 土煙を出現させる
@@ -590,14 +590,14 @@ using UnityEngine;
 using System.Collections;
 
 public class SmokeEmitter : MonoBehaviour {
-	public GameObject prefSmoke;
+　　　　public GameObject prefSmoke;
 
-	void EmitSmoke() {
-		// 煙を生成
-		GameObject go = Instantiate (prefSmoke, transform.position, Quaternion.identity) as GameObject;
-		// このオブジェクトを親に設定
-		go.transform.parent = transform;
-	}
+　　　　void EmitSmoke() {
+　　　　　　　　// 煙を生成
+　　　　　　　　GameObject go = Instantiate (prefSmoke, transform.position, Quaternion.identity) as GameObject;
+　　　　　　　　// このオブジェクトを親に設定
+　　　　　　　　go.transform.parent = transform;
+　　　　}
 }
 ```
 - 上書き保存して、Unityに切り替える
@@ -620,15 +620,15 @@ public class SmokeEmitter : MonoBehaviour {
 - [UnityChanControlScriptKai]をダブルクリックしてエディターで開く
 - Update関数内の6行目付近の「currentBaseState = anim.GetCurrentAnimatorStateInfo (0);」という行の上に、以下の１行を追加
 ```
-			AnimatorStateInfo lastAnim = currentBaseState;		// 前回のアニメを記録
+　　　　　　　　　　　　AnimatorStateInfo lastAnim = currentBaseState;		// 前回のアニメを記録
 ```
 - 「if (controller.isGrounded) {」というif文を探して、直下の行に以下のif文を追加
 ```
-				// 着地アニメに切り替わったタイミングのとき、煙を発生させる
-				if ((currentBaseState.fullPathHash == jumpOnGroundState)
-					&&	(lastAnim.fullPathHash != jumpOnGroundState)) {
-					BroadcastMessage ("EmitSmoke");
-				}
+　　　　　　　　　　　　　　　　// 着地アニメに切り替わったタイミングのとき、煙を発生させる
+　　　　　　　　　　　　　　　　if ((currentBaseState.fullPathHash == jumpOnGroundState)
+　　　　　　　　　　　　　　　　　　　　&&	(lastAnim.fullPathHash != jumpOnGroundState)) {
+　　　　　　　　　　　　　　　　　　　　BroadcastMessage ("EmitSmoke");
+　　　　　　　　　　　　　　　　}
 ```
 - 以上、できたら保存をして、Unityに切り替えて実行してください。着地すると足元から土煙が発生します。
 
@@ -638,27 +638,35 @@ public class SmokeEmitter : MonoBehaviour {
 - [UnityChanControlScriptKai]をダブルクリックして、エディターで開く
 - 以下の変数を定義する。31行目付近の、 jumpPower の定義の下あたり
 ```
-		// ジャンプの有効秒数
-		public float jumpLongTime = 1f;
-		// ジャンプ開始時間
-		private float jumpStartTime;
+　　　　　　　　// ジャンプの有効秒数
+　　　　　　　　public float jumpLongTime = 1f;
+　　　　　　　　// ジャンプ開始時間
+　　　　　　　　private float jumpStartTime;
 ```
 - 125行目付近の「velocityY += Physics.gravity.y*Time.deltaTime;」という行を探して、その行を消して、以下に差し替える
 ```
-			// 重力加速(ジャンプ後、一定時間以内にジャンプボタンが押しっぱなしのときは無効
-			if (	!Input.GetButton("Jump")
-				||	(Time.time >= (jumpStartTime+jumpLongTime)))
-			{
-				velocityY += Physics.gravity.y*Time.deltaTime;
+　　　　　　　　　　　　// 重力加速(ジャンプ後、一定時間以内にジャンプボタンが押しっぱなしのときは無効
+　　　　　　　　　　　　if (	!Input.GetButton("Jump")
+　　　　　　　　　　　　　　　　||	(Time.time >= (jumpStartTime+jumpLongTime)))
+　　　　　　　　　　　　{
+　　　　　　　　　　　　　　　　velocityY += Physics.gravity.y*Time.deltaTime;
 
-				if (!Input.GetButton ("Jump")) {
-					// ジャンプボタンが押されていない場合は、ジャンプ時間をリセット
-					jumpStartTime = -jumpLongTime;
-				}
-			}
-
+　　　　　　　　　　　　　　　　if (!Input.GetButton ("Jump")) {
+　　　　　　　　　　　　　　　　　　　　// ジャンプボタンが押されていない場合は、ジャンプ時間をリセット
+　　　　　　　　　　　　　　　　　　　　jumpStartTime = -jumpLongTime;
+　　　　　　　　　　　　　　　　}
+　　　　　　　　　　　　}
 ```
+- [Update()]メソッド内の[// ジャンプチェック]というコメントを探して、そのif文の中に時間の設定のコードを追加
+```cs
+                // ジャンプチェック
+                if (Input.GetButtonDown("Jump"))
+                {
+                    // ジャンプトリガーの時間を設定
+                    jumpStartTime = Time.time;
 
+                    // jumpUpアニメ以外のときに、アニメ可能
+```
 
 以上で完了です。 Jump Power で、ジャンプの初速の変更、 Jump Long Time で、ジャンプボタンが有効な秒数を設定して、ジャンプの操作性が調整できます。
 
