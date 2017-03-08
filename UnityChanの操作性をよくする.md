@@ -503,9 +503,9 @@ unitychan_kai のコンポーネントを調整します。unitychan_kai を選�
 
 - [Hierarchy]ビューから[Main Camera]を選択
 - [Inspector]ビューの[Third Person Camera]スクリプト欄の歯車をクリックして、[Edit Script]を選択
-- 「void FixedUpdate ()」から始まる行を以下のように変更
+- 「void FixedUpdate ()」を以下のように変更
 ```
-		void LateUpdate ()
+        void LateUpdate ()
 ```
 
 
