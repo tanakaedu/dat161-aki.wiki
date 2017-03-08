@@ -143,10 +143,11 @@ Unityちゃんアセットには、4種類のジャンプモーションが用�
 
 - [Project]ビューから[UnityChan]>[Animations]フォルダーを開く
 - [unitychan_JUMP00]を選択
+- [Inspector]ビューの上に表示される[Animations]をクリック
 - [Project]ビューから[UnityChan]>[Models]フォルダーを開く
 - [unitycha]モデルをドラッグして、[Inspector]ビューの下のアニメーション欄にドロップ
 
-以上で、モデルがアニメシーンで使われるようになるので、再生ボタンを押してみましょう。再生欄が小さい場合は、二重線のある灰色の場所をドラッグして、上に広げてください。
+以上で、[Inspector]ビューの下でアニメーションを確認できるようになります。再生ボタンを押してみましょう。再生欄が小さい場合は、二重線のある灰色の場所をドラッグして、上に広げてください。
 
 同様に、[unitychan_JUMP00B][unitychan_JUMP01][unitychan_JUMP01B]も確認してください。
 
