@@ -497,7 +497,8 @@ unitychan_kai のコンポーネントを調整します。unitychan_kai を選�
 - [Inspector]ビューの[Character Controller]欄の[Center]の[Y]と、[Radius]、[Height]を、Unityちゃんにフィットするように調整する
   - [Center][Y] = 0.75
   - [Radius] = 0.16
-  - [Height] = 1.5
+  - [Height] = 1.32
+    - Heightが微妙な値なのは、接触時の余白を持たせるための[Skin Width]の[0.08]の分、浮いて見えるのを修正するため
 
 更新処理をUpdateにしたので、カメラの更新タイミングをLateUpdateに変更します。
 
