@@ -338,136 +338,166 @@ Rigidbodyでの動作をCharacterControllerに変更します。あわせて、F
 // サンプル
 // 2014/03/13 N.Kobyasahi
 // 2015/03/11 Revised for Unity5 (only)
-// 2016/10/14 Y.Tanaka 動きのカスタマイズ
+//
+// ----------------------------------------
+//
+// 2017/03/07 オリジナルから改変。キャラクターの制御を CharacterController に変更 YuTanaka@AmuseOne Inc.
+//
+// @license “Unity-Chan” license
 //
 using UnityEngine;
 using System.Collections;
 
 namespace UnityChan
 {
-	// 必要なコンポーネントの列記
-	[RequireComponent(typeof(Animator))]
-	[RequireComponent(typeof(CharacterController))]
+    // 必要なコンポーネントの列記
+    [RequireComponent(typeof(Animator))]
+    [RequireComponent(typeof(CharacterController))]
 
-	public class UnityChanControlScriptKai : MonoBehaviour
-	{
+    public class UnityChanControlScriptKai: MonoBehaviour
+    {
 
-		public float animSpeed = 1.5f;				// アニメーション再生速度設定
-		public float lookSmoother = 3.0f;			// a smoothing setting for camera motion
+        public float animSpeed = 1.5f;				// アニメーション再生速度設定
+        public float lookSmoother = 3.0f;           // a smoothing setting for camera motion
 
-		// 以下キャラクターコントローラ用パラメタ
-		// 前進速度
-		public float forwardSpeed = 7.0f;
-		// 後退速度
-		public float backwardSpeed = 2.0f;
-		// 旋回速度
-		public float rotateSpeed = 2.0f;
-		// ジャンプ威力
-		public float jumpPower = 4.0f; 
-		// キャラクターコントローラ
-		private CharacterController controller;
-		// Y速度
-		public float velocityY;
-		// キャラクターコントローラ（カプセルコライダ）の移動量
-		private Vector3 velocity;
-		private Animator anim;							// キャラにアタッチされるアニメーターへの参照
-		private AnimatorStateInfo currentBaseState;			// base layerで使われる、アニメーターの現在の状態の参照
+        // 以下キャラクターコントローラ用パラメタ
+        // 前進速度
+        public float forwardSpeed = 7.0f;
+        // 後退速度
+        public float backwardSpeed = 2.0f;
+        // 旋回速度
+        public float rotateSpeed = 2.0f;
+        // ジャンプ威力
+        public float jumpPower = 4.0f;
+        // キャラクターコントローラ
+        private CharacterController controller;
+        // Y速度
+        [SerializeField]
+        private float velocityY;
+        // キャラクターコントローラの移動量
+        private Vector3 velocity;
+        private Animator anim;							// キャラにアタッチされるアニメーターへの参照
+        private AnimatorStateInfo currentBaseState;			// base layerで使われる、アニメーターの現在の状態の参照
 
-		private GameObject cameraObject;	// メインカメラへの参照
+        private GameObject cameraObject;	// メインカメラへの参照
 
-		// アニメーター各ステートへの参照
-		static int idleState = Animator.StringToHash ("Base Layer.Idle");
-		static int locoState = Animator.StringToHash ("Base Layer.Locomotion");
-		static int jumpUpState = Animator.StringToHash ("Base Layer.JUMP UP");
-		static int jumpUpLoopState = Animator.StringToHash ("Base Layer.JUMP UP LOOP");
-		static int jumpFallState = Animator.StringToHash ("Base Layer.JUMP FALL");
-		static int jumpFallLoopState = Animator.StringToHash ("Base Layer.JUMP FALL LOOP");
-		static int jumpOnGroundState = Animator.StringToHash ("Base Layer.JUMP ON GROUND");
-		static int restState = Animator.StringToHash ("Base Layer.Rest");
+        // アニメーター各ステートへの参照
+        static int idleState = Animator.StringToHash ("Base Layer.Idle");
+        static int locoState = Animator.StringToHash ("Base Layer.Locomotion");
+        static int jumpUpState = Animator.StringToHash("Base Layer.JUMP UP");
+        static int jumpUpLoopState = Animator.StringToHash("Base Layer.JUMP UP LOOP");
+        static int jumpFallState = Animator.StringToHash("Base Layer.JUMP FALL");
+        static int jumpFallLoopState = Animator.StringToHash("Base Layer.JUMP FALL LOOP");
+        static int jumpOnGroundState = Animator.StringToHash("Base Layer.JUMP ON GROUND");
+        static int restState = Animator.StringToHash ("Base Layer.Rest");
 
-		// 初期化
-		void Start ()
-		{
-			// Animatorコンポーネントを取得する
-			anim = GetComponent<Animator> ();
-			// CharacterControllerを取得
-			controller = GetComponent<CharacterController>();
-			//メインカメラを取得する
-			cameraObject = Camera.main.gameObject;
-		}
-
-
-		// 以下、メイン処理.
-		void Update ()
-		{
-			float h = Input.GetAxis ("Horizontal");				// 入力デバイスの水平軸をhで定義
-			float v = Input.GetAxis ("Vertical");				// 入力デバイスの垂直軸をvで定義
-			anim.SetFloat ("Speed", v);							// Animator側で設定している"Speed"パラメタにvを渡す
-			anim.SetFloat ("Direction", h); 						// Animator側で設定している"Direction"パラメタにhを渡す
-			anim.speed = animSpeed;								// Animatorのモーション再生速度に animSpeedを設定する
-			currentBaseState = anim.GetCurrentAnimatorStateInfo (0);	// 参照用のステート変数にBase Layer (0)の現在のステートを設定する
+        // 初期化
+        void Start ()
+        {
+            // Animatorコンポーネントを取得する
+            anim = GetComponent<Animator> ();
+            // CharacterControllerを取得
+            controller = GetComponent<CharacterController>();
+            //メインカメラを取得する
+            cameraObject = Camera.main.gameObject;
+        }
 
 
+        // 以下、メイン処理.操作優先にしたいのでUpdateで処理する
+        void Update()
+        {
+            float h = Input.GetAxis("Horizontal");              // 入力デバイスの水平軸をhで定義
+            float v = Input.GetAxis("Vertical");                // 入力デバイスの垂直軸をvで定義
+            anim.SetFloat("Speed", v);                          // Animator側で設定している"Speed"パラメタにvを渡す
+            anim.SetFloat("Direction", h);                      // Animator側で設定している"Direction"パラメタにhを渡す
+            anim.speed = animSpeed;                             // Animatorのモーション再生速度に animSpeedを設定する
+            currentBaseState = anim.GetCurrentAnimatorStateInfo(0);    // 参照用のステート変数にBase Layer (0)の現在のステートを設定する
 
-			// 以下、キャラクターの移動処理
-			velocity = new Vector3 (0, 0, v);		// 上下のキー入力からZ軸方向の移動量を取得
-			// キャラクターのローカル空間での方向に変換
-			velocity = transform.TransformDirection (velocity);
-			//以下のvの閾値は、Mecanim側のトランジションと一緒に調整する
-			if (v > 0.1) {
-				velocity *= forwardSpeed;		// 移動速度を掛ける
-			} else if (v < -0.1) {
-				velocity *= backwardSpeed;	// 移動速度を掛ける
-			}
+            // 以下、キャラクターの移動処理
+            velocity = new Vector3(0, 0, v);           // 上下のキー入力からZ軸方向の移動量を取得
+            transform.Rotate(0, h * rotateSpeed, 0);    // 左右のキー入力でキャラクタをY軸で旋回させる
+            // キャラクターのローカル空間での方向に変換
+            velocity = transform.TransformDirection(velocity);
+            //以下のvの閾値は、Mecanim側のトランジションと一緒に調整する
+            if (v > 0.1) {
+                velocity *= forwardSpeed;       // 移動速度を掛ける
+            } else if (v < -0.1) {
+                velocity *= backwardSpeed;  // 移動速度を掛ける
+            }
 
-			// 着地中処理
-			anim.SetBool("IsGrounded", controller.isGrounded);	// 着地フラグを設定
-			if (controller.isGrounded) {
-				// Y速度をリセット
-				velocityY = Mathf.Max(0f, velocityY);
-				// ジャンプチェック
-				if (Input.GetButtonDown ("Jump")) {
-					//jumpUpアニメ以外のときに、アニメ可能
-					if (currentBaseState.fullPathHash != jumpUpState) {
-						anim.SetTrigger("Jump");
-					}
-				}
-			}
+            // 着地中処理
+            anim.SetBool("IsGrounded", controller.isGrounded);  // 着地フラグを設定
+            if (controller.isGrounded)
+            {
+                // Y速度をリセット
+                velocityY = Mathf.Max(0f, velocityY);
+                // ジャンプチェック
+                if (Input.GetButtonDown("Jump"))
+                {
+                    // jumpUpアニメ以外のときに、アニメ可能
+                    if (currentBaseState.fullPathHash != jumpUpState)
+                    {
+                        anim.SetTrigger("Jump");
+                    }
+                }
+            }
 
-			// Y速度をアニメに渡す(重力加速前の値)
-			anim.SetFloat("VelocityY", velocityY);
+            // Y速度をアニメに渡す(重力加速前の値)
+            anim.SetFloat("VelocityY", velocityY);
 
-			// 重力加速
-			velocityY += Physics.gravity.y*Time.deltaTime;
+            // 重力加速
+            velocityY += Physics.gravity.y * Time.deltaTime;
 
-			// 移動
-			velocity.y = velocityY;
-			controller.Move(velocity*Time.deltaTime);
+            // 移動実行
+            velocity.y = velocityY;
+            controller.Move(velocity * Time.deltaTime);
 
-			// 左右のキー入力でキャラクタをY軸で旋回させる
-			transform.Rotate (0, h * rotateSpeed, 0);	
+            // JUMP中の処理
+            // 現在のベースレイヤーがjumpStateの時
+            if (
+                    (currentBaseState.fullPathHash == jumpUpState)
+                || (currentBaseState.fullPathHash == jumpUpLoopState)
+                || (currentBaseState.fullPathHash == jumpFallState)
+                || (currentBaseState.fullPathHash == jumpFallLoopState))
+            {
+                cameraObject.SendMessage("setCameraPositionJumpView");  // ジャンプ中のカメラに変更
+            }
+        }
 
-			// JUMP中の処理
-			// 現在のベースレイヤーがjumpStateの時
-			if (	
-					(currentBaseState.fullPathHash == jumpUpState)
-				||	(currentBaseState.fullPathHash == jumpUpLoopState)
-				||	(currentBaseState.fullPathHash == jumpFallState)
-				||	(currentBaseState.fullPathHash == jumpFallLoopState))
-			{
-				cameraObject.SendMessage ("setCameraPositionJumpView");	// ジャンプ中のカメラに変更
-			}
-		}
+        /*
+        void OnGUI ()
+        {
+            GUI.Box (new Rect (Screen.width - 260, 10, 250, 150), "Interaction");
+            GUI.Label (new Rect (Screen.width - 245, 30, 250, 30), "Up/Down Arrow : Go Forwald/Go Back");
+            GUI.Label (new Rect (Screen.width - 245, 50, 250, 30), "Left/Right Arrow : Turn Left/Turn Right");
+            GUI.Label (new Rect (Screen.width - 245, 70, 250, 30), "Hit Space key while Running : Jump");
+            GUI.Label (new Rect (Screen.width - 245, 90, 250, 30), "Hit Spase key while Stopping : Rest");
+            GUI.Label (new Rect (Screen.width - 245, 110, 250, 30), "Left Control : Front Camera");
+            GUI.Label (new Rect (Screen.width - 245, 130, 250, 30), "Alt : LookAt Camera");
+        }
+        */
 
-		/** アニメーションから呼ばれるジャンプイベント*/
-		public void JumpStart() {
-			velocityY = jumpPower;
-		}
-	}
+        /** アニメーションから呼ばれるジャンプイベント*/
+        public void JumpStart()
+        {
+            velocityY = jumpPower;
+        }
+    }
 }
 ```
 - 以上できたら、Unityに切り替える
 - [Inspector]ビューの[Unity Chan Control Script Kai]欄の右にある歯車を押して[Reset]を選択して、初期値に戻す
+
+unitychan_kai のコンポーネントを調整します。unitychan_kai を選択した状態で、以下を操作します。
+
+- [Inspector]ビューの[Rigidbody]の歯車を押して[Remove Component]を選択して、Rigidbodyを削除
+- 同様にして、[Capsule Collider]を削除
+- [Inspector]ビューの[Add Component]をクリックして、[Physics]>[Character Controller]を選択
+- [Scene]ビューをｊ表示
+- [Inspector]ビューの[Character Controller]欄の[Center]の[Y]と、[Radius]、[Height]を、Unityちゃんにフィットするように調整する
+  - [Center][Y] = 0.75
+  - [Radius] = 0.16
+  - [Height] = 1.5
 
 更新処理をUpdateにしたので、カメラの更新タイミングをLateUpdateに変更します。
 
