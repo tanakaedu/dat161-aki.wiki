@@ -639,7 +639,7 @@ public class SmokeEmitter : MonoBehaviour {
 - 以下の変数を定義する。31行目付近の、 jumpPower の定義の下あたり
 ```
 　　　　　　　　// ジャンプの有効秒数
-　　　　　　　　public float jumpLongTime = 1f;
+　　　　　　　　public float jumpLongTime = 0.6f;
 　　　　　　　　// ジャンプ開始時間
 　　　　　　　　private float jumpStartTime;
 ```
