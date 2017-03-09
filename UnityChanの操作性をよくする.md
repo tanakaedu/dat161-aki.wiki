@@ -671,3 +671,35 @@ public class SmokeEmitter : MonoBehaviour {
 
 以上で完了です。 Jump Power で、ジャンプの初速の変更、 Jump Long Time で、ジャンプボタンが有効な秒数を設定して、ジャンプの操作性が調整できます。
 
+# その場での回転時に足踏みさせる(2017/3/9追記)
+それ用のアニメはないので、とりあえずそれっぽく見えるように歩きアニメを再生することにします。
+
+方法としては、回転の入力があって、前後の移動がない場合、アニメの速度に小さな値を設定します。
+
+- アニメに設定する値を定義する rotateWalkSpeed を用意。「// ジャンプ威力」のコメントを探して、その直前あたりに以下の定義を追加
+```cs
+        // その場で回転する時の足踏み速度
+        public float rotateWalkSpeed = 0.15f;
+```
+- Update()メソッドの最初の方、[float v = Input.GetAxis("Vertical");]と[anim.speed = animSpeed;]の間を、以下のように修正
+```cs
+        void Update()
+        {
+            float h = Input.GetAxis("Horizontal");              // 入力デバイスの水平軸をhで定義
+            float v = Input.GetAxis("Vertical");                // 入力デバイスの垂直軸をvで定義
+            anim.SetFloat("Direction", h);                      // Animator側で設定している"Direction"パラメタにhを渡す
+            // 速度がほぼ0で、Directionが0ではない時、足踏みさせる
+            if (    (Mathf.Abs(v) <= float.Epsilon)
+                &&  (Mathf.Abs(h) > float.Epsilon))
+            {
+                anim.SetFloat("Speed", rotateWalkSpeed);
+            } 
+            else
+            {
+                anim.SetFloat("Speed", v);                          // Animator側で設定している"Speed"パラメタにvを渡す
+            }
+            anim.speed = animSpeed;                             // Animatorのモーション再生速度に animSpeedを設定する
+```
+
+出来たら、上書き保存をして、Unityで再生してください。左右キーでその場回転すると、歩きアニメが再生されるようになります。
+
