@@ -516,8 +516,10 @@ unitychan_kai のコンポーネントを調整します。unitychan_kai を選�
 - UnityChanControlScriptKaiスクリプトをエディターで開く
 - 以下の変数を定義
 ```
-        // 1秒での減速割合
-        public float ONGROUND_BREAK = 0f;
+        // ONGROUND_BREAK_UNIT後の減速割合
+        public float ONGROUND_BREAK = 0.95f;
+        // 減速割合の単位フレーム数
+        public float ONGROUND_BREAK_UNIT = 60f;
         // 煙プレハブ
         public GameObject prefKemuri;
 ```
@@ -536,9 +538,9 @@ unitychan_kai のコンポーネントを調整します。unitychan_kai を選�
                     velocity *= backwardSpeed;	// 移動速度を掛ける
                 }
             } else {
-                // 1秒後の速度を算出
-                Vector3 velone = velocity * ONGROUND_BREAK;
-                velocity += (velone - velocity) * Time.deltaTime;
+                // 着地時は減速
+                Vector3 newvel = velocity * (1f-((1f-ONGROUND_BREAK) * ONGROUND_BREAK_UNIT * Time.deltaTime));
+                velocity = newvel;
             }
 ```
 
