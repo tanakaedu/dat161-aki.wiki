@@ -33,7 +33,7 @@
 - Jump Powerを5などにしてジャンプさせると、着地前にアニメが終わって、空中で走り出してしまうのを直す
 - 着地アニメでは移動を減速させる(可能なら砂埃を出す)
 - ジャンプはボタンを押す長さで高さを調節する
-
+- その場で回転する時に、足踏みさせる
 
 # ジャンプを右の[Ctrl]キーに割り当てる
 これは簡単です。
@@ -55,7 +55,7 @@
 
 
 # ジャンプしたときのカメラ位置の調整
-ジャンプしたときのカメラ位置が現在はユニティちゃんに寄りますが、どちらかというと引いてくれた方が自然です。ジャンプ時のカメラの位置は以下で確認できます。
+ジャンプしたときのカメラ位置が、デフォルトではユニティちゃんに寄りますが、引いてくれた方が自然です。ジャンプ時のカメラの位置は以下で確認できます。
 
 - [Hierarchy]ビューから[unitychan_dynamic_locomotion]の左の三角をクリックして開く
 - [JumpPos]が、ジャンプしたときのカメラの位置
@@ -78,15 +78,15 @@
 
 - [Project]ビューの[UnityChan]>[Scripts]フォルダーを開く
 - [Scripts]フォルダーを右クリックして、[Create]>[C# Script]を選択
-- スクリプト名を「UnityChanControlScriptKai」にする
-- 作成した[UnityChanControlScriptKai]をドラッグして、[Hierarchy]ビューの[unitychan_kai]にドロップ
-- [UnityChanControlScriptKai]をダブルクリックして、エディターで開く
+- スクリプト名を「UnityChanCharacterController」にする
+- 作成した[UnityChanCharacterController]をドラッグして、[Hierarchy]ビューの[unitychan_kai]にドロップ
+- [UnityChanCharacterController]をダブルクリックして、エディターで開く
 - [UnityChanControlScriptWithRgidBody]もエディターで開く
-- [UnityChanControlScriptWithRgidBody]をすべてコピーして、[UnityChanControlScriptKai]の内容を削除してから貼り付ける
-- [UnityChanControlScriptKai]ファイルのクラス名を[UnityChanControlScriptKai]にする
+- [UnityChanControlScriptWithRgidBody]をすべてコピーして、[UnityChanCharacterController]の内容を削除してから貼り付ける
+- [UnityChanCharacterController]ファイルのクラス名を[UnityChanCharacterController]にする
 - [Unity]に切り替える
 - [Hierarchy]ビューから[unitychan_kai]を選択
-- [Inspector]ビューの[Unity Chan Control Script With Rigid Body(Script)]と[Unity Chan Control Script Kai(Script)]のパラメータを比較して、違う部分を[～Kai]の方に反映させる
+- [Inspector]ビューの[Unity Chan Control Script With Rigid Body(Script)]と[Unity Chan Character Controller(Script)]のパラメータを比較して、違う部分を後者に反映させる
 - [Inspector]ビューの[Unity Chan Control Script With Rigid Body(Script)]の歯車アイコンをクリックして、[Remove Component]を選択してコンポーネントを削除
 
 以上で、スクリプトを分けました。Unityを実行して、今まで通りに動作すればOKです。
@@ -95,13 +95,13 @@
 ## GUIなどの削除
 メニュー画面を削除します。
 
-- [UnityChanControlScriptKai]をエディターで開く
+- [UnityChanCharacterController]をエディターで開く
 - OnGUI()関数を削除する
   - これで、解説などが表示されなくなります。
-- [UnityChanControlScriptKai]と同様の手順で、[FaceUpdate]スクリプトから、[FaceUpdateKai]スクリプトを複製して、パラメータを移す
+- [UnityChanCharacterController]と同様の手順で、[FaceUpdate]スクリプトから、[FaceUpdateKai]スクリプトを複製して、パラメータを移す
   - Unityに戻ってから、[Inspector]でパラメータを移すのを忘れずに
 - [FaceUpdateKai]の[OnGUI]関数を削除する
-- [UnityChanControlScriptKai]と同様の手順で、[RandomWind]スクリプトから、[RandomWindKai]スクリプトを複製して、パラメータを移す
+- [UnityChanCharacterController]と同様の手順で、[RandomWind]スクリプトから、[RandomWindKai]スクリプトを複製して、パラメータを移す
   - Unityに戻ってから、[Inspector]でパラメータを移すのを忘れずに
 - [RandomWindKai]の[OnGUI]関数を削除する
 
@@ -197,12 +197,12 @@ Unityちゃんアセットには、4種類のジャンプモーションが用�
 これをやりたい内容に合うように、パラメーター、アニメーション、トランジションを設定していきます。
 
 ## パラメーターの修正
-追加したいパラメーターは以下のものがあります。
+追加したいパラメーターは以下の通りです。
 
 - float Y速度(上昇から下降に切り替える際に利用)
 - bool IsGrounded(下降からLocomotionに切り替えるのに利用)
 
-以上を追加します。
+追加します。
 
 - [Animator]ウィンドウの左上の[Parameters]をクリック
 - [+]をクリックして、[Float]を選択して、「VelocityY」という名前にする
@@ -327,10 +327,10 @@ https://docs.unity3d.com/ja/current/Manual/animeditor-AnimationEvents.html
 ここから大手術が始まります。Unityちゃんの動作をRigidbodyから、CharacterControllerに変更して、ジャンプ制御をまるまる入れ替えます。
 
 ## RigidbodyをCharacterControllerに変更
-Rigidbodyでの動作をCharacterControllerに変更します。あわせて、FixedUpdateで処理するとキーの取りこぼしがあるので、Updateに変更します。
+Rigidbodyでの動作をCharacterControllerに変更します。また、FixedUpdateで処理するとジャンプキーを取りこぼす可能性があるので、その対象もします。
 
 - [Project]ビューから[UnityChan]>[Scripts]フォルダーを開く
-- [UnityChanControlScriptKai]をダブルクリックしてエディターで開く
+- [UnityChanCharacterController]をダブルクリックしてエディターで開く
 - 以下の通り修正
 ```
 //
@@ -354,7 +354,7 @@ namespace UnityChan
     [RequireComponent(typeof(Animator))]
     [RequireComponent(typeof(CharacterController))]
 
-    public class UnityChanControlScriptKai: MonoBehaviour
+    public class UnityChanCharacterController: MonoBehaviour
     {
 
         public float animSpeed = 1.5f;				// アニメーション再生速度設定
@@ -362,13 +362,16 @@ namespace UnityChan
 
         // 以下キャラクターコントローラ用パラメタ
         // 前進速度
-        public float forwardSpeed = 7.0f;
+        public float forwardSpeed = 5.0f;
         // 後退速度
         public float backwardSpeed = 2.0f;
         // 旋回速度
         public float rotateSpeed = 2.0f;
         // ジャンプ威力
         public float jumpPower = 4.0f;
+        // ジャンプが押された
+        private bool isJumpDown = false;
+
         // キャラクターコントローラ
         private CharacterController controller;
         // Y速度
@@ -382,14 +385,14 @@ namespace UnityChan
         private GameObject cameraObject;	// メインカメラへの参照
 
         // アニメーター各ステートへの参照
-        static int idleState = Animator.StringToHash ("Base Layer.Idle");
-        static int locoState = Animator.StringToHash ("Base Layer.Locomotion");
+        //static int idleState = Animator.StringToHash ("Base Layer.Idle");
+        //static int locoState = Animator.StringToHash ("Base Layer.Locomotion");
         static int jumpUpState = Animator.StringToHash("Base Layer.JUMP UP");
         static int jumpUpLoopState = Animator.StringToHash("Base Layer.JUMP UP LOOP");
         static int jumpFallState = Animator.StringToHash("Base Layer.JUMP FALL");
         static int jumpFallLoopState = Animator.StringToHash("Base Layer.JUMP FALL LOOP");
         static int jumpOnGroundState = Animator.StringToHash("Base Layer.JUMP ON GROUND");
-        static int restState = Animator.StringToHash ("Base Layer.Rest");
+        //static int restState = Animator.StringToHash ("Base Layer.Rest");
 
         // 初期化
         void Start ()
@@ -402,9 +405,15 @@ namespace UnityChan
             cameraObject = Camera.main.gameObject;
         }
 
+        // FixedUpdateだとジャンプボタンを取り逃す可能性があるので、ここで取得しておく
+        void Update() {
+            if (Input.GetButtonDown("Jump")) {
+                isJumpDown = true;
+            }
+        }
 
-        // 以下、メイン処理.操作優先にしたいのでUpdateで処理する
-        void Update()
+        // 移動は固定速度にしたいので、FixedUpdateで処理する
+        void FixedUpdate()
         {
             float h = Input.GetAxis("Horizontal");              // 入力デバイスの水平軸をhで定義
             float v = Input.GetAxis("Vertical");                // 入力デバイスの垂直軸をvで定義
@@ -432,8 +441,10 @@ namespace UnityChan
                 // Y速度をリセット
                 velocityY = Mathf.Max(0f, velocityY);
                 // ジャンプチェック
-                if (Input.GetButtonDown("Jump"))
+                if (isJumpDown)
                 {
+                    // フラグをリセット
+                    isJumpDown = false;
                     // jumpUpアニメ以外のときに、アニメ可能
                     if (currentBaseState.fullPathHash != jumpUpState)
                     {
@@ -446,11 +457,11 @@ namespace UnityChan
             anim.SetFloat("VelocityY", velocityY);
 
             // 重力加速
-            velocityY += Physics.gravity.y * Time.deltaTime;
+            velocityY += Physics.gravity.y * Time.fixedDeltaTime;
 
             // 移動実行
             velocity.y = velocityY;
-            controller.Move(velocity * Time.deltaTime);
+            controller.Move(velocity * Time.fixedDeltaTime);
 
             // JUMP中の処理
             // 現在のベースレイヤーがjumpStateの時
@@ -486,7 +497,7 @@ namespace UnityChan
 }
 ```
 - 以上できたら、Unityに切り替える
-- [Inspector]ビューの[Unity Chan Control Script Kai]欄の右にある歯車を押して[Reset]を選択して、初期値に戻す
+- [Inspector]ビューの[Unity Chan Character Controller]欄の右にある歯車を押して[Reset]を選択して、初期値に戻す
 
 unitychan_kai のコンポーネントを調整します。unitychan_kai を選択した状態で、以下を操作します。
 
@@ -500,20 +511,11 @@ unitychan_kai のコンポーネントを調整します。unitychan_kai を選�
   - [Height] = 1.32
     - Heightが微妙な値なのは、接触時の余白を持たせるための[Skin Width]の[0.08]の分、浮いて見えるのを修正するため
 
-更新処理をUpdateにしたので、カメラの更新タイミングをLateUpdateに変更します。
-
-- [Hierarchy]ビューから[Main Camera]を選択
-- [Inspector]ビューの[Third Person Camera]スクリプト欄の歯車をクリックして、[Edit Script]を選択
-- 「void FixedUpdate ()」を以下のように変更
-```
-        void LateUpdate ()
-```
-
 
 # 着地アニメでは移動を減速させる
 細かい調整に入ります。着地した時はアニメ的にはしゃがみますが、そのままの速度なので少々不自然です。そこで、アニメがjumpOnGroundの時には、移動速度を決まった速度で減速させましょう。あわせて、パーティクルを足元に出現させるようにします。
 
-- UnityChanControlScriptKaiスクリプトをエディターで開く
+- UnityChanCharacterControllerスクリプトをエディターで開く
 - 以下の変数を定義
 ```
         // ONGROUND_BREAK_UNIT後の減速割合
@@ -521,14 +523,15 @@ unitychan_kai のコンポーネントを調整します。unitychan_kai を選�
         // 減速割合の単位フレーム数
         public float ONGROUND_BREAK_UNIT = 60f;
         // 煙プレハブ
-        public GameObject prefKemuri;
+        public GameObject prefKemuri = null;
 ```
-- Update()内の移動処理で[// 以下、キャラクターの移動処理]というコメントの行を探して、以下のようにifで囲む
+- FixedUpdate()内の移動処理で[// 以下、キャラクターの移動処理]というコメントの行を探して、以下のようにifで囲む
 ```
             // 着地以外は普通に動かす
             if (currentBaseState.fullPathHash != jumpOnGroundState) {
                 // 以下、キャラクターの移動処理
-                velocity = new Vector3 (0, 0, v);		// 上下のキー入力からZ軸方向の移動量を取得
+                velocity = new Vector3 (0, 0, v);           // 上下のキー入力からZ軸方向の移動量を取得
+                transform.Rotate(0, h * rotateSpeed, 0);    // 左右のキー入力でキャラクタをY軸で旋回させる
                 // キャラクターのローカル空間での方向に変換
                 velocity = transform.TransformDirection (velocity);
                 //以下のvの閾値は、Mecanim側のトランジションと一緒に調整する
@@ -539,7 +542,7 @@ unitychan_kai のコンポーネントを調整します。unitychan_kai を選�
                 }
             } else {
                 // 着地時は減速
-                Vector3 newvel = velocity * (1f-((1f-ONGROUND_BREAK) * ONGROUND_BREAK_UNIT * Time.deltaTime));
+                Vector3 newvel = velocity * (1f-((1f-ONGROUND_BREAK) * ONGROUND_BREAK_UNIT * Time.fixedDeltaTime));
                 velocity = newvel;
             }
 ```
@@ -628,8 +631,8 @@ public class SmokeEmitter : MonoBehaviour {
 - 「if (controller.isGrounded) {」というif文を探して、直下の行に以下のif文を追加
 ```
 　　　　　　　　　　　　　　　　// 着地アニメに切り替わったタイミングのとき、煙を発生させる
-　　　　　　　　　　　　　　　　if ((currentBaseState.fullPathHash == jumpOnGroundState)
-　　　　　　　　　　　　　　　　　　　　&&	(lastAnim.fullPathHash != jumpOnGroundState)) {
+　　　　　　　　　　　　　　　　if (    (currentBaseState.fullPathHash == jumpOnGroundState)
+　　　　　　　　　　　　　　　　　　　　&&  (lastAnim.fullPathHash != jumpOnGroundState)) {
 　　　　　　　　　　　　　　　　　　　　BroadcastMessage ("EmitSmoke");
 　　　　　　　　　　　　　　　　}
 ```
@@ -652,7 +655,7 @@ public class SmokeEmitter : MonoBehaviour {
 　　　　　　　　　　　　if (	!Input.GetButton("Jump")
 　　　　　　　　　　　　　　　　||	(Time.time >= (jumpStartTime+jumpLongTime)))
 　　　　　　　　　　　　{
-　　　　　　　　　　　　　　　　velocityY += Physics.gravity.y*Time.deltaTime;
+　　　　　　　　　　　　　　　　velocityY += Physics.gravity.y*Time.fixedDeltaTime;
 
 　　　　　　　　　　　　　　　　if (!Input.GetButton ("Jump")) {
 　　　　　　　　　　　　　　　　　　　　// ジャンプボタンが押されていない場合は、ジャンプ時間をリセット
@@ -683,9 +686,9 @@ public class SmokeEmitter : MonoBehaviour {
         // その場で回転する時の足踏み速度
         public float rotateWalkSpeed = 0.15f;
 ```
-- Update()メソッドの最初の方、[float v = Input.GetAxis("Vertical");]と[anim.speed = animSpeed;]の間を、以下のように修正
+- FixedUpdate()メソッドの最初の方、[float v = Input.GetAxis("Vertical");]と[anim.speed = animSpeed;]の間を、以下のように修正
 ```cs
-        void Update()
+        void FixedUpdate()
         {
             float h = Input.GetAxis("Horizontal");              // 入力デバイスの水平軸をhで定義
             float v = Input.GetAxis("Vertical");                // 入力デバイスの垂直軸をvで定義
